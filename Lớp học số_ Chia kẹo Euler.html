@@ -1,0 +1,96 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lớp học số: Chia kẹo Euler</title>
+<meta name="claude:search" content="Lớp học số tiếng Việt về bài toán chia kẹo Euler (stars and bars) trong tổ hợp. Học sinh xem lý thuyết, tự đặt vách ngăn chia kẹo, mở lời giải ví dụ và làm trắc nghiệm có chấm điểm.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f7fb;--card:#fff;--ink:#17233b;--mute:#536078;--line:#c9d5e6;--candy:#d6246e;--bar:#1d5fd1;--ok:#117a4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111a2c;--card:#1a263d;--ink:#eaf0fb;--mute:#a9b7d0;--line:#34456a;--candy:#ff6aa6;--bar:#7fb0ff;--ok:#57d69b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111a2c;--card:#1a263d;--ink:#eaf0fb;--mute:#a9b7d0;--line:#34456a;--candy:#ff6aa6;--bar:#7fb0ff;--ok:#57d69b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 56px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 8px;font-weight:800}h2{font-size:1.3rem;margin:36px 0 10px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--bar);border-color:var(--bar);color:var(--bg)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--candy)}
+.box,details,fieldset{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0;min-width:0}
+.f{font-weight:600;color:var(--bar);font-size:1.1rem}
+summary{cursor:pointer;font-weight:600}
+#row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:8px;margin:16px 0}
+.c{width:28px;height:28px;border-radius:50%;background:var(--candy)}
+.g{width:22px;height:46px;border:0;background:none;padding:0;position:relative}
+.g::after{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--line)}
+.g.on::after{top:0;bottom:0;background:var(--bar)}
+input[type=range]{width:100%}fieldset button{display:block;width:100%;text-align:left;margin:6px 0}
+.r{border-color:var(--ok);border-width:3px}.w{border-color:var(--candy);border-width:3px}
+[hidden]{display:none}math{font-size:1.1em}
+</style></head><body><main>
+<h1>Chia kẹo Euler</h1>
+<p>Có n chiếc kẹo <b>giống nhau</b>, chia cho k bạn. Có bao nhiêu cách chia? Hãy xếp kẹo thành hàng rồi đặt vách ngăn.</p>
+<nav></nav>
+
+<section data-t="Lý thuyết">
+<h2>Ý tưởng vách ngăn</h2>
+<p>Mỗi cách chia là một nghiệm nguyên của $x_1+x_2+…+x_k=n$, trong đó $x_i$ là số kẹo của bạn thứ i.</p>
+<div class="box"><b>Bài toán 1. Mỗi bạn ít nhất 1 kẹo ($x_i≥1$, $n≥k$)</b><p>$n$ kẹo tạo ra $n−1$ khe. Chọn $k−1$ khe để đặt vách.</p><p class="f">Số cách: $C_{n−1}^{k−1}$</p></div>
+<div class="box"><b>Bài toán 2. Có bạn được phép không nhận kẹo ($x_i≥0$)</b><p>Đặt $y_i=x_i+1≥1$, khi đó $y_1+y_2+…+y_k=n+k$.</p><p class="f">Số cách: $C_{n+k−1}^{k−1}$</p></div>
+<h2>Ba biến thể thường gặp</h2>
+<div class="box"><b>Chặn dưới $x_i≥a_i$:</b> đặt $y_i=x_i−a_i≥0$, rồi dùng bài toán 2.</div>
+<div class="box"><b>Bất phương trình $x_1+x_2+…+x_k≤n$ ($x_i≥0$):</b> thêm biến phụ $t≥0$ là số kẹo còn dư. Số nghiệm: $C_{n+k}^{k}$.</div>
+<div class="box"><b>Chặn trên $x_i≤b$:</b> lấy tất cả trừ đi số cách vi phạm ($x_i≥b+1$). Nếu nhiều biến cùng có thể vi phạm, dùng nguyên lí bù trừ.</div>
+</section>
+
+<section data-t="Thực hành">
+<h2>Tự tay đặt vách</h2>
+<div class="box">
+<label>Số kẹo $n$ = <b id="nv"></b><input type="range" id="n" min="3" max="12" value="7"></label>
+<label>Số bạn $k$ = <b id="kv"></b><input type="range" id="k" min="2" max="4" value="3"></label>
+<p>Chạm vào khe giữa các kẹo để đặt hoặc bỏ vách. Mỗi bạn ít nhất 1 kẹo.</p>
+<div id="row"></div>
+<p id="msg" class="f" aria-live="polite"></p>
+<p id="count"></p>
+</div></section>
+
+<section data-t="Ví dụ">
+<h2>Ví dụ có lời giải</h2>
+<details><summary>1. Số nghiệm nguyên dương của $x+y+z=10$</summary><p>$C_9^2=36$.</p></details>
+<details><summary>2. Số nghiệm tự nhiên của $x+y+z=10$</summary><p>$C_{12}^2=66$.</p></details>
+<details><summary>3. Chia 10 kẹo cho 3 bạn, mỗi bạn ít nhất 2 kẹo</summary><p>Đặt $y_i=x_i−2≥0$: $y_1+y_2+y_3=4$. Số cách: $C_6^2=15$.</p></details>
+<details><summary>4. Số nghiệm tự nhiên của $x+y+z≤10$</summary><p>Thêm $t≥0$: $x+y+z+t=10$. Số nghiệm: $C_{13}^3=286$.</p></details>
+<details><summary>5. $x+y+z=10$ với $x,y,z∈ℕ$ và $x≤3$</summary><p>Tất cả: 66. Vi phạm ($x≥4$): đặt $x′=x−4$, được $x′+y+z=6$, có $C_8^2=28$. Đáp số: $66−28=38$.</p></details>
+</section>
+
+<section data-t="Trắc nghiệm">
+<h2>Kiểm tra nhanh</h2><p id="score" class="f" aria-live="polite"></p><div id="quiz"></div><button id="again">Làm lại</button></section>
+</main>
+<script>
+function M(t){return t.replace(/C_(\{[^}]*\}|\w)\^(\{[^}]*\}|\w)|([a-zℕ]′?)(?:_(\w))?|(\d+)|(\S)/g,(_,a,b,v,i,d,o)=>{const g=x=>'<mrow>'+M(x.replace(/[{}]/g,''))+'</mrow>';
+if(a)return '<msubsup><mi mathvariant="normal">C</mi>'+g(a)+g(b)+'</msubsup>';
+if(v){const m=v.length>1?'<msup><mi>'+v[0]+'</mi><mo>′</mo></msup>':'<mi>'+v+'</mi>';return i?'<msub>'+m+g(i)+'</msub>':m}
+return d?'<mn>'+d+'</mn>':o?'<mo>'+o+'</mo>':''})}
+const T=s=>s.replace(/\$([^$]+)\$/g,(_,x)=>'<math><mrow>'+M(x)+'</mrow></math>');
+document.querySelector('main').innerHTML=T(document.querySelector('main').innerHTML);
+const $=s=>document.querySelector(s),nav=$('nav'),secs=[...document.querySelectorAll('section')];
+function show(i){secs.forEach((s,j)=>s.hidden=i!==j);[...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.onclick=()=>show(i);nav.append(b)});show(0);
+const C=(n,r)=>{let v=1;for(let i=1;i<=r;i++)v=v*(n-r+i)/i;return Math.round(v)};
+let bars=new Set();
+function draw(){const n=+$('#n').value,k=+$('#k').value;$('#nv').textContent=n;$('#kv').textContent=k;const row=$('#row');row.innerHTML='';
+for(let i=1;i<=n;i++){const c=document.createElement('span');c.className='c';row.append(c);if(i<n){const g=document.createElement('button');g.className='g'+(bars.has(i)?' on':'');g.setAttribute('aria-label','Vách sau kẹo '+i);g.setAttribute('aria-pressed',bars.has(i));g.style.background='none';g.onclick=()=>{bars.has(i)?bars.delete(i):bars.size<k-1&&bars.add(i);draw()};row.append(g)}}
+const p=[0,...[...bars].sort((a,b)=>a-b),n];
+$('#msg').innerHTML=bars.size===k-1?T('Cách chia: $('+p.slice(1).map((v,i)=>v-p[i]).join(';')+')$'):'Cần đặt thêm '+(k-1-bars.size)+' vách.';
+$('#count').innerHTML=T(`Tổng số cách: $C_{${n-1}}^{${k-1}}=${C(n-1,k-1)}$. Nếu cho phép nhận 0 kẹo: $C_{${n+k-1}}^{${k-1}}=${C(n+k-1,k-1)}$.`)}
+$('#n').oninput=$('#k').oninput=()=>{bars.clear();draw()};draw();
+const Q=[['Chia 8 kẹo cho 3 bé, mỗi bé ít nhất 1 kẹo. Số cách là',[21,45,28,56],'$C_7^2=21$'],
+['Xếp 6 quả bóng giống nhau vào 4 hộp khác nhau, hộp có thể rỗng.',[84,10,126,35],'$C_9^3=84$'],
+['Số nghiệm nguyên dương của $x_1+x_2+x_3+x_4=12$',[165,455,220,120],'$C_{11}^3=165$'],
+['$x+y+z=15$ với $x≥2$, $y≥3$, $z≥0$ (nguyên). Số nghiệm là',[66,136,78,45],'$x′+y′+z=10$, $C_{12}^2=66$'],
+['Mua 10 bánh từ 4 loại (mỗi loại còn nhiều). Số cách chọn là',[286,84,210,1001],'$C_{13}^3=286$'],
+['Số nghiệm tự nhiên của $x+y+z≤8$',[165,45,120,220],'$C_{11}^3=165$']];
+function quiz(){let done=0,ok=0;const q=$('#quiz');q.innerHTML='';$('#score').textContent='';
+Q.forEach(([t,a,why],i)=>{const f=document.createElement('fieldset');f.innerHTML=`<p><b>Câu ${i+1}.</b> ${T(t)}</p>`;const e=document.createElement('p');
+const bs=[...a].sort(()=>Math.random()-.5).map(v=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{bs.forEach(x=>{x.disabled=true;if(x.textContent==a[0])x.className='r'});const r=v===a[0];if(!r)b.className='w';ok+=r;done++;e.innerHTML=(r?'Đúng. ':'Chưa đúng. ')+T(why);$('#score').textContent=`Đúng ${ok}/${done} câu đã làm (tổng ${Q.length} câu)`};f.append(b);return b});f.append(e);q.append(f)})}
+$('#again').onclick=quiz;quiz();
+</script></body></html>
